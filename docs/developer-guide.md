@@ -214,3 +214,19 @@ Testing is performed with [Catch](https://github.com/catchorg/Catch2) in the
 [`test/`](../test/) folder. The folders test/vcf/, test/fasta/ and
 test/assembly_report/ contain test source code, and test/input_files contain a
 medium-sized set of correct and wrong VCFs that are used in the tests.
+
+The parser tests in [`test/vcf/parser_test.cpp`](../test/vcf/parser_test.cpp)
+read their VCFs from two places:
+
+- `test/input_files/v4.x/{passed,failed,evidence/...}/`: files that are only
+  used for that version.
+- `test/input_files/shared/{passed,failed,evidence/...}/`: templates used for
+  several versions. The first line of a template lists the versions it applies
+  to, e.g. `##fileformat=VCFv{4.3,4.4,4.5}`. For each listed version the tests
+  replace that line with `##fileformat=VCFv4.3`, `##fileformat=VCFv4.4`, ...
+  and validate the result in memory.
+
+When a test file is the same for several versions apart from its `##fileformat`
+line, add it once to `shared/` rather than copying it into each version folder.
+A file can't exist both as a template and in the folder of a version listed in
+that template: the tests fail if it does.

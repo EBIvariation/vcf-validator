@@ -106,11 +106,9 @@ namespace ebi
   {
       SECTION("File without extensions of compressed files")
       {
-          auto folder = boost::filesystem::path("test/input_files/v4.3/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
+          auto v = test_inputs::list_paths("4.3", "passed");
+          auto failed = test_inputs::list_paths("4.3", "failed");
+          v.insert(v.end(), failed.begin(), failed.end());
 
           for (auto path : v)
           {
@@ -123,11 +121,9 @@ namespace ebi
 
       SECTION("Non-Compressed file streams")
       {
-          auto folder = boost::filesystem::path("test/input_files/v4.3/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
+          auto v = test_inputs::list_paths("4.3", "passed");
+          auto failed = test_inputs::list_paths("4.3", "failed");
+          v.insert(v.end(), failed.begin(), failed.end());
 
           std::vector<char> line;
           line.reserve(ebi::vcf::default_line_buffer_size);
@@ -223,11 +219,9 @@ namespace ebi
   {
       SECTION("File without extensions of compressed files")
       {
-          auto folder = boost::filesystem::path("test/input_files/v4.4/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
+          auto v = test_inputs::list_paths("4.4", "passed");
+          auto failed = test_inputs::list_paths("4.4", "failed");
+          v.insert(v.end(), failed.begin(), failed.end());
 
           for (auto path : v)
           {
@@ -240,11 +234,9 @@ namespace ebi
 
       SECTION("Non-Compressed file streams")
       {
-          auto folder = boost::filesystem::path("test/input_files/v4.4/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
+          auto v = test_inputs::list_paths("4.4", "passed");
+          auto failed = test_inputs::list_paths("4.4", "failed");
+          v.insert(v.end(), failed.begin(), failed.end());
 
           std::vector<char> line;
           line.reserve(ebi::vcf::default_line_buffer_size);

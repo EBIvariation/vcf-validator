@@ -153,17 +153,6 @@ file(GLOB_RECURSE VCF_TEST_SOURCES
         test/vcf/test_utils.hpp
 )
 
-set(TEST_VERSIONS 41 42 43 44 45)
-
-foreach(ver IN LISTS TEST_VERSIONS)
-  add_executable(test_validator_v${ver}
-          test/main_test.cpp
-          test/vcf/parser_v${ver}_test.cpp
-  )
-  target_link_libraries(test_validator_v${ver} mod_vcf)
-  add_test(NAME ValidatorTests_v${ver} COMMAND test_validator_v${ver})
-endforeach()
-
 add_executable(test_validation_suite test/main_test.cpp ${VCF_TEST_SOURCES})
 target_link_libraries(test_validation_suite mod_vcf)
 add_test(NAME ValidatorTests COMMAND test_validation_suite)
