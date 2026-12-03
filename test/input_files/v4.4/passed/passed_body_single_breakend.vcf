@@ -1,0 +1,11 @@
+##fileformat=VCFv4.4
+##reference=file:///reference.fa
+##contig=<ID=1,length=1000>
+##contig=<ID=2,length=1000>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+1	100	bnd_left	T	T.	.	.	.
+1	101	bnd_right	C	.C	.	.	.
+1	200	bnd_a	T	T.	.	.	.
+1	200	bnd_b	T	.T	.	.	.
+1	300	bnd_c	T	T]2:50]	.	.	.
+1	301	bnd_d	C	]2:50]C	.	.	.

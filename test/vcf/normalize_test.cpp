@@ -379,5 +379,13 @@ namespace ebi
           CHECK((comparison_pad_at_left.first) == (comparison_pad_at_left.second));
       }
   }
-}
 
+  TEST_CASE("Breakends are not normalized", "[normalize]")
+  {
+      for (auto normalize_function : { vcf::normalize, vcf::normalize_right_alignment }) {
+          auto comparison = test_normalization(normalize_function, {100, "T", {"T.", ".T", "T]2:50]"}},
+                                               {{100, "T", "T."}, {100, "T", ".T"}, {100, "T", "T]2:50]"}});
+          CHECK((comparison.first) == (comparison.second));
+      }
+  }
+}

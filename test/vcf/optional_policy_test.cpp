@@ -679,6 +679,41 @@ namespace ebi
 
         vcf::ValidateOptionalPolicy optional_policy;
 
+        SECTION("Single breakends are not indels, so they don't have to share the first nucleotide")
+        {
+            for (std::string alternate : { "C.", ".C", "CTT.", ".TTC" }) {
+                CHECK_NOTHROW( (optional_policy.optional_check_body_entry(parsing_state2, vcf::Record{
+                                1,
+                                "chr1",
+                                123456,
+                                { "id123" },
+                                "C",
+                                { alternate },
+                                1.0,
+                                { vcf::PASS },
+                                { { "ABC", "7" } },
+                                { "XYZ" },
+                                { "7" },
+                                sources[1]})) );
+            }
+
+            // a real indel that does not share the first nucleotide is still reported
+            CHECK_THROWS_AS( (optional_policy.optional_check_body_entry(parsing_state2, vcf::Record{
+                                1,
+                                "chr1",
+                                123456,
+                                { "id123" },
+                                "C",
+                                { "TT" },
+                                1.0,
+                                { vcf::PASS },
+                                { { "ABC", "7" } },
+                                { "XYZ" },
+                                { "7" },
+                                sources[1]})),
+                            vcf::ReferenceAlleleBodyError*);
+        }
+
         SECTION("gVCF fields should have INFO END")
         {
             CHECK_NOTHROW( (optional_policy.optional_check_body_entry(parsing_state2, vcf::Record{
