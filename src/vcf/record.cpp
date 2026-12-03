@@ -85,6 +85,18 @@ namespace ebi
         return !(*this == other);
     }
 
+    /**
+     * A single breakend (VCF spec section 5.4.9) is a sequence with a dot at exactly one end: "G." or ".G"
+     * (optionally with inserted bases, like "GTT." or ".TTG").
+     */
+    static bool is_single_breakend(std::string const & alternate)
+    {
+        if (alternate.size() < 2 || std::count(alternate.begin(), alternate.end(), '.') != 1) {
+            return false;
+        }
+        return alternate.front() == '.' || alternate.back() == '.';
+    }
+
     void Record::set_types()
     {
         for (auto & alternate : alternate_alleles) {
@@ -94,7 +106,8 @@ namespace ebi
             } else if (alternate[0] == '<') {
                 types.push_back(RecordType::STRUCTURAL);
             } else if (std::count(alternate.begin(), alternate.end(), '[') == 2 ||
-                   std::count(alternate.begin(), alternate.end(), ']') == 2) {
+                   std::count(alternate.begin(), alternate.end(), ']') == 2 ||
+                   is_single_breakend(alternate)) {
                 types.push_back(RecordType::STRUCTURAL_BREAKEND);
             } else if (alternate.size() != reference_allele.size()) {
                 types.push_back(RecordType::INDEL);

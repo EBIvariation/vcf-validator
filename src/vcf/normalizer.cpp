@@ -84,6 +84,13 @@ namespace ebi
             std::string reference = record.reference_allele;
             size_t position = record.position;
 
+            // Breakends describe a join between sequences, not a change of sequence: trimming them would merge
+            // distinct breakends (e.g. "T." at 100 and ".C" at 101), so they are compared as written
+            if (record.types[i] == RecordType::STRUCTURAL_BREAKEND) {
+                records.emplace_back(record.line, record.chromosome, position, reference, alternate, record.types[i]);
+                continue;
+            }
+
             size_t corrected_position;
             std::string corrected_alternate;
             std::string corrected_reference;
@@ -137,6 +144,13 @@ namespace ebi
             std::string alternate = record.alternate_alleles[i];
             std::string reference = record.reference_allele;
             size_t position = record.position;
+
+            // Breakends describe a join between sequences, not a change of sequence: trimming them would merge
+            // distinct breakends (e.g. "T." at 100 and ".C" at 101), so they are compared as written
+            if (record.types[i] == RecordType::STRUCTURAL_BREAKEND) {
+                records.emplace_back(record.line, record.chromosome, position, reference, alternate, record.types[i]);
+                continue;
+            }
 
             size_t corrected_position;
             std::string corrected_alternate;

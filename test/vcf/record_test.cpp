@@ -1276,4 +1276,40 @@ namespace ebi
         }
     }
 
+    TEST_CASE("Record types: single breakends", "[constructor]")
+    {
+        std::shared_ptr<vcf::Source> source{
+            new vcf::Source{
+                "Example VCF source",
+                vcf::InputFormat::VCF_FILE_VCF | vcf::InputFormat::VCF_FILE_BGZIP,
+                vcf::Version::v44,
+                {},
+                { "Sample1" }}};
+
+        auto types_of = [&source](std::string const & reference, std::string const & alternate) {
+            return vcf::Record{1, "chr1", 100, { "id1" }, reference, { alternate }, 1.0, { vcf::PASS },
+                               { { ".", "" } }, { vcf::GT }, { "0/1" }, source}.types;
+        };
+        const std::vector<vcf::RecordType> breakend{vcf::RecordType::STRUCTURAL_BREAKEND};
+        const std::vector<vcf::RecordType> indel{vcf::RecordType::INDEL};
+
+        SECTION("A dot at one end is a single breakend")
+        {
+            CHECK(types_of("T", "T.") == breakend);
+            CHECK(types_of("C", ".C") == breakend);
+            CHECK(types_of("T", "TGC.") == breakend);
+            CHECK(types_of("T", ".GCT") == breakend);
+        }
+        SECTION("Bracketed breakends are still breakends")
+        {
+            CHECK(types_of("T", "T]2:50]") == breakend);
+            CHECK(types_of("C", "]2:50]C") == breakend);
+        }
+        SECTION("Sequence alleles are not breakends")
+        {
+            CHECK(types_of("T", "TA") == indel);
+            CHECK(types_of("TA", "T") == indel);
+        }
+    }
+
 }

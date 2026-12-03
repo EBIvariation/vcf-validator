@@ -74,6 +74,7 @@ namespace ebi
      * - split the multiallelic variants into several individual ones. They are NOT sorted by position, but by allele as
      *      listed in the original variant.
      * - the repeated bases (which serve as context) in both reference and alternate alleles are removed
+     * Breakend alleles (STRUCTURAL_BREAKEND) are not trimmed: they are returned as written.
      *
      * These actions are performed trimming the trailing context first, and then the leading context.
      * This is NOT compliant with the VCF specification. See `normalize_right_alignment` for more information.

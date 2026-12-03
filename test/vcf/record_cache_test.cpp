@@ -204,4 +204,35 @@ namespace ebi
             CHECK( count_duplicates(cache, {"10", 107, "C", {"T"}}) == 2);  // duplicate, undetected before EVA-1950
         }
     }
+
+    TEST_CASE("RecordCache tests: breakends", "[record cache]")
+    {
+        vcf::RecordCache cache{10};
+
+        SECTION("Single breakends on the two sides of one break are not duplicates")
+        {
+            CHECK( count_duplicates(cache, {100, "T", {"T."}}) == 0 );
+            CHECK( count_duplicates(cache, {101, "C", {".C"}}) == 0 );
+        }
+        SECTION("Single breakends on the two sides of the same base are not duplicates")
+        {
+            CHECK( count_duplicates(cache, {100, "T", {"T."}}) == 0 );
+            CHECK( count_duplicates(cache, {100, "T", {".T"}}) == 0 );
+        }
+        SECTION("Identical single breakends are duplicates")
+        {
+            CHECK( count_duplicates(cache, {100, "T", {"T."}}) == 0 );
+            CHECK( count_duplicates(cache, {100, "T", {"T."}}) == 2 );
+        }
+        SECTION("Bracketed breakends on the two sides of one break are not duplicates")
+        {
+            CHECK( count_duplicates(cache, {100, "T", {"T]2:50]"}}) == 0 );
+            CHECK( count_duplicates(cache, {101, "C", {"]2:50]C"}}) == 0 );
+        }
+        SECTION("Identical bracketed breakends are duplicates")
+        {
+            CHECK( count_duplicates(cache, {100, "T", {"T]2:50]"}}) == 0 );
+            CHECK( count_duplicates(cache, {100, "T", {"T]2:50]"}}) == 2 );
+        }
+    }
 }
