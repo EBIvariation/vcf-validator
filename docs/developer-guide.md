@@ -226,6 +226,11 @@ read their VCFs from two places:
   replace that line with `##fileformat=VCFv4.3`, `##fileformat=VCFv4.4`, ...
   and validate the result in memory.
 
+- `test/input_files/shared/verbatim/{passed,failed}/`: files that test the
+  `##fileformat` line itself (missing, malformed, empty file). They are validated
+  once and never modified. The validator picks the version from the file content,
+  not from the folder, so copying them into each version folder adds nothing.
+
 When a test file is the same for several versions apart from its `##fileformat`
 line, add it once to `shared/` rather than copying it into each version folder.
 A file can't exist both as a template and in the folder of a version listed in

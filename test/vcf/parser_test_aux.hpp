@@ -66,6 +66,9 @@ namespace ebi
    *        ##fileformat=VCFv{4.3,4.4,4.5}
    *    For each listed version the first line is replaced with "##fileformat=VCFv<version>" and the rest of the
    *    file is used unchanged. Use a template when a test file is the same for several versions.
+   *
+   * Files that test the ##fileformat line itself can't be templates. They are in shared/verbatim/<category>, are
+   * not listed by the functions below, and are validated once, unmodified (see parser_test.cpp).
    */
   namespace test_inputs
   {

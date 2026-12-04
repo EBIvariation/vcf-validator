@@ -57,6 +57,35 @@ namespace ebi
       }
   }
 
+  TEST_CASE("Files validated verbatim, whatever the version", "[verbatim]")
+  {
+      // These files test the ##fileformat line itself (missing, malformed, empty file), so they are not templates:
+      // they are validated once, unmodified. The validator picks the version from the file content, not the folder.
+      auto folder = boost::filesystem::path(test_inputs::input_root) / test_inputs::shared_folder / "verbatim";
+
+      SECTION("failed")
+      {
+          for (auto &path : test_inputs::list_files(folder / "failed"))
+          {
+              SECTION(path.string())
+              {
+                  CHECK_FALSE(is_valid(path.string()));
+              }
+          }
+      }
+
+      SECTION("passed")
+      {
+          for (auto &path : test_inputs::list_files(folder / "passed"))
+          {
+              SECTION(path.string())
+              {
+                  CHECK(is_valid(path.string()));
+              }
+          }
+      }
+  }
+
   TEST_CASE("Compressed files that throw std::invalid_argument", "[compressed]")
   {
       for (auto &version : versions_from_v43)
