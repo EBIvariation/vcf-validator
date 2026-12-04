@@ -18,8 +18,8 @@
 
 namespace ebi
 {
-  // Versions whose test files are under test/input_files/v<version> and test/input_files/shared.
-  // See test_inputs::collect_inputs for how shared templates are expanded for each version.
+  // Versions the shared templates in test/input_files/shared can list.
+  // See test_inputs::collect_inputs for how they are expanded for each version.
   const std::vector<std::string> all_versions = {"4.1", "4.2", "4.3", "4.4", "4.5"};
   const std::vector<std::string> versions_from_v43 = {"4.3", "4.4", "4.5"};
 

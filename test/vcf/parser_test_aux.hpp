@@ -59,14 +59,11 @@ namespace ebi
   }
 
   /**
-   * Test inputs come from two places under test/input_files:
-   *
-   *  - shared/<category>/<name>.vcf: a template whose first line lists the versions it applies to, e.g.
-   *        ##fileformat=VCFv{4.3,4.4,4.5}    or, for a single version,    ##fileformat=VCFv{4.5}
-   *    For each listed version the first line is replaced with "##fileformat=VCFv<version>" and the rest of the
-   *    file is used unchanged. This is where parser test files go.
-   *  - v<version>/<category>/<name>.vcf: a file used as-is for that version only. There are currently no such
-   *    folders (use a single-version template instead), but they are still read if they exist.
+   * Parser test inputs are templates in test/input_files/shared/<category>/<name>.vcf. The first line of a template
+   * lists the versions it applies to, e.g.
+   *     ##fileformat=VCFv{4.3,4.4,4.5}    or, for a single version,    ##fileformat=VCFv{4.5}
+   * For each listed version the first line is replaced with "##fileformat=VCFv<version>" and the rest of the file is
+   * used unchanged.
    *
    * Files that test the ##fileformat line itself can't be templates. They are in shared/verbatim/<category>, are
    * not listed by the functions below, and are validated once, unmodified (see parser_test.cpp).
@@ -143,28 +140,9 @@ namespace ebi
         return "##fileformat=VCFv" + version + content.substr(first_line(content).size());
     }
 
-    inline bool template_applies_to(const boost::filesystem::path &path, const std::string &version) {
-        auto versions = parse_template_versions(first_line(read_file(path)));
-        return std::find(versions.begin(), versions.end(), version) != versions.end();
-    }
-
     /**
-     * Paths of the files on disk used for a version and category: the version's own files plus the shared
-     * templates that list the version. For tests that only look at the files, not at their expanded content.
-     */
-    inline std::vector<boost::filesystem::path> list_paths(const std::string &version, const std::string &category) {
-        auto paths = list_files(boost::filesystem::path(input_root) / ("v" + version) / category);
-        for (auto &path : list_files(boost::filesystem::path(input_root) / shared_folder / category)) {
-            if (template_applies_to(path, version)) {
-                paths.push_back(path);
-            }
-        }
-        return paths;
-    }
-
-    /**
-     * Inputs to validate for a version and category, with the templates already expanded. The result is cached,
-     * because Catch runs the test case body once for each SECTION.
+     * Inputs to validate for a version and category: the templates that list the version, expanded. The result is
+     * cached, because Catch runs the test case body once for each SECTION.
      */
     inline const std::vector<TestInput> &collect_inputs(const std::string &version, const std::string &category) {
         static std::map<std::pair<std::string, std::string>, std::vector<TestInput>> cache;
@@ -174,12 +152,7 @@ namespace ebi
             return cached->second;
         }
 
-        auto version_folder = boost::filesystem::path(input_root) / ("v" + version) / category;
         std::vector<TestInput> inputs;
-        for (auto &path : list_files(version_folder)) {
-            inputs.push_back({path.string(), path.string(), read_file(path)});
-        }
-
         for (auto &path : list_files(boost::filesystem::path(input_root) / shared_folder / category)) {
             auto content = read_file(path);
             auto versions = parse_template_versions(first_line(content));
@@ -188,10 +161,6 @@ namespace ebi
             }
             if (std::find(versions.begin(), versions.end(), version) == versions.end()) {
                 continue;
-            }
-            if (boost::filesystem::exists(version_folder / path.filename())) {
-                throw std::logic_error("Template " + path.string() + " lists version " + version + " but "
-                                       + (version_folder / path.filename()).string() + " also exists");
             }
             auto expanded = expand_template(content, version);
             inputs.push_back({path.string() + " [v" + version + "]", path.string(), expanded});

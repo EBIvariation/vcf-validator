@@ -242,4 +242,6 @@ Inputs that don't depend on the VCF version have their own folders:
 `<case>.vcf` and `<case>.fa`, see
 [`test/vcf/assembly_checker_integration_test.cpp`](../test/vcf/assembly_checker_integration_test.cpp)),
 `test/input_files/fasta/` and `test/input_files/assembly_report/`. There are no
-per-version folders.
+per-version folders, and the tests don't read any: a VCF placed in a folder such
+as `test/input_files/v4.5/` would be ignored. Use a single-version template
+instead.
