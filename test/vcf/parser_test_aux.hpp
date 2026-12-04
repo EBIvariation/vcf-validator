@@ -59,19 +59,20 @@ namespace ebi
   }
 
   /**
-   * Parser test inputs are templates in test/input_files/shared/<category>/<name>.vcf. The first line of a template
-   * lists the versions it applies to, e.g.
+   * Parser test inputs are templates in test/input_files/vcf/templates/<category>/<name>.vcf. The first line of a
+   * template lists the versions it applies to, e.g.
    *     ##fileformat=VCFv{4.3,4.4,4.5}    or, for a single version,    ##fileformat=VCFv{4.5}
    * For each listed version the first line is replaced with "##fileformat=VCFv<version>" and the rest of the file is
    * used unchanged.
    *
-   * Files that test the ##fileformat line itself can't be templates. They are in shared/verbatim/<category>, are
-   * not listed by the functions below, and are validated once, unmodified (see parser_test.cpp).
+   * Files that test the ##fileformat line itself can't be templates. They are in vcf/verbatim/<category>, are not
+   * listed by the functions below, and are validated once, unmodified (see parser_test.cpp).
    */
   namespace test_inputs
   {
     const std::string input_root = "test/input_files";
-    const std::string shared_folder = "shared";
+    const std::string templates_folder = "vcf/templates";
+    const std::string verbatim_folder = "vcf/verbatim";
     const std::string template_prefix = "##fileformat=VCFv{";
 
     struct TestInput {
@@ -153,11 +154,11 @@ namespace ebi
         }
 
         std::vector<TestInput> inputs;
-        for (auto &path : list_files(boost::filesystem::path(input_root) / shared_folder / category)) {
+        for (auto &path : list_files(boost::filesystem::path(input_root) / templates_folder / category)) {
             auto content = read_file(path);
             auto versions = parse_template_versions(first_line(content));
             if (versions.empty()) {
-                throw std::invalid_argument("File in the shared folder is not a template: " + path.string());
+                throw std::invalid_argument("File in the templates folder is not a template: " + path.string());
             }
             if (std::find(versions.begin(), versions.end(), version) == versions.end()) {
                 continue;

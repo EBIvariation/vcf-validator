@@ -216,26 +216,28 @@ test/assembly_report/ contain test source code, and test/input_files contain a
 medium-sized set of correct and wrong VCFs that are used in the tests.
 
 The parser tests in [`test/vcf/parser_test.cpp`](../test/vcf/parser_test.cpp)
-read their VCFs from `test/input_files/shared/`:
+read their VCFs from `test/input_files/vcf/`, which has one folder for each way
+a file is used:
 
-- `shared/{passed,failed,evidence/...}/`: templates. The first line of a
+- `vcf/templates/{passed,failed,evidence/...}/`: templates. The first line of a
   template lists the versions it applies to, e.g. `##fileformat=VCFv{4.3,4.4,4.5}`,
   or `##fileformat=VCFv{4.5}` for a test that only applies to one version. For
   each listed version the tests replace that line with `##fileformat=VCFv4.3`,
   `##fileformat=VCFv4.4`, ... and validate the result in memory.
-- `shared/verbatim/{passed,failed}/`: files that test the `##fileformat` line
+- `vcf/verbatim/{passed,failed}/`: files that test the `##fileformat` line
   itself (missing, malformed, empty file). They are validated once and never
   modified. The validator picks the version from the file content, not from the
   folder.
-- `shared/verbatim/compressed_files/`: compressed inputs, tested byte for byte
+- `vcf/verbatim/compressed_files/`: compressed inputs, tested byte for byte
   in [`test/vcf/compressed_file_test.cpp`](../test/vcf/compressed_file_test.cpp).
   `non_readable/` holds unsupported compressions, which must be rejected.
   `readable/{passed,failed}/` holds gzip and bzip2 files, which must be
   decompressed and then pass or fail. Compression is handled before the version
   is read, so there is one set for all versions.
 
-To add a test, add one file to `shared/` and list every version whose
-behaviour it describes. Don't copy it per version.
+To add a test, add one file to `vcf/templates/` and list every version whose
+behaviour it describes. Don't copy it per version. Only use `vcf/verbatim/` when
+the bytes themselves are under test.
 
 Inputs that don't depend on the VCF version have their own folders:
 `test/input_files/assembly_checker/` (one folder per case, holding

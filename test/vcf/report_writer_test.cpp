@@ -64,8 +64,8 @@ namespace ebi
 
   TEST_CASE("Integration test: summary report", "[output]")
   {
-      // The writer needs a file on disk, so expand the shared template for v4.3 into a temporary file
-      auto template_path = boost::filesystem::path("test/input_files/shared/passed/passed_body_format_002.vcf");
+      // The writer needs a file on disk, so expand the template for v4.3 into a temporary file
+      auto template_path = boost::filesystem::path("test/input_files/vcf/templates/passed/passed_body_format_002.vcf");
       auto path = boost::filesystem::temp_directory_path()
                   / boost::filesystem::unique_path("passed_body_format_v43_%%%%-%%%%.vcf");
       {

@@ -25,8 +25,8 @@ namespace ebi
 {
   // Compression is detected and decoded before the VCF version is read, so one set of compressed files is enough.
   // They are tested byte for byte, so they live in the verbatim folder rather than being templates.
-  const auto compressed_folder = boost::filesystem::path(test_inputs::input_root) / test_inputs::shared_folder
-                                 / "verbatim" / "compressed_files";
+  const auto compressed_folder = boost::filesystem::path(test_inputs::input_root) / test_inputs::verbatim_folder
+                                 / "compressed_files";
 
   std::vector<boost::filesystem::path> list_files_in(const std::vector<boost::filesystem::path> &folders)
   {
@@ -109,10 +109,10 @@ namespace ebi
 
   TEST_CASE("Tests for non-compressed files", "[non-compressed]")
   {
-      // Every plain VCF used by the parser tests: the shared templates and the verbatim files
-      auto shared = boost::filesystem::path(test_inputs::input_root) / test_inputs::shared_folder;
-      auto v = list_files_in({shared / "passed", shared / "failed",
-                           shared / "verbatim" / "passed", shared / "verbatim" / "failed"});
+      // Every plain VCF used by the parser tests: the templates and the verbatim files
+      auto templates = boost::filesystem::path(test_inputs::input_root) / test_inputs::templates_folder;
+      auto verbatim = boost::filesystem::path(test_inputs::input_root) / test_inputs::verbatim_folder;
+      auto v = list_files_in({templates / "passed", templates / "failed", verbatim / "passed", verbatim / "failed"});
 
       SECTION("File without extensions of compressed files")
       {

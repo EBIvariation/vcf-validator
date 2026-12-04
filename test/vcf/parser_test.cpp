@@ -18,7 +18,7 @@
 
 namespace ebi
 {
-  // Versions the shared templates in test/input_files/shared can list.
+  // Versions the templates in test/input_files/vcf/templates can list.
   // See test_inputs::collect_inputs for how they are expanded for each version.
   const std::vector<std::string> all_versions = {"4.1", "4.2", "4.3", "4.4", "4.5"};
   const std::vector<std::string> versions_from_v43 = {"4.3", "4.4", "4.5"};
@@ -61,7 +61,7 @@ namespace ebi
   {
       // These files test the ##fileformat line itself (missing, malformed, empty file), so they are not templates:
       // they are validated once, unmodified. The validator picks the version from the file content, not the folder.
-      auto folder = boost::filesystem::path(test_inputs::input_root) / test_inputs::shared_folder / "verbatim";
+      auto folder = boost::filesystem::path(test_inputs::input_root) / test_inputs::verbatim_folder;
 
       SECTION("failed")
       {
