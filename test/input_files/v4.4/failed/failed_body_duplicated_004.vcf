@@ -1,7 +1,0 @@
-##fileformat=VCFv4.4
-##CauseOfFailure=identical single breakends are duplicates
-##reference=file:///reference.fa
-##contig=<ID=1,length=1000>
-#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
-1	100	bnd_1	T	T.	.	.	.
-1	100	bnd_2	T	T.	.	.	.

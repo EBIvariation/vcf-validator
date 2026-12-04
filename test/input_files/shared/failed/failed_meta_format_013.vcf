@@ -1,4 +1,4 @@
-##fileformat=VCFv{4.3,4.4,4.5}
+##fileformat=VCFv{4.1,4.2,4.3,4.4,4.5}
 ##CauseOfFailure=FORMAT EC Number is not A
 ##FORMAT=<ID=EC,Number=1,Type=Integer,Description="Expected alternate allele counts">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO

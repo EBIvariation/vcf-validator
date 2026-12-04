@@ -1,4 +1,4 @@
-##fileformat=VCFv{4.3,4.4,4.5}
+##fileformat=VCFv{4.1,4.2,4.3,4.4,4.5}
 ##CauseOfFailure=INFO VALIDATED Number is not 0
 ##INFO=<ID=VALIDATED,Number=1,Type=Flag,Description="Validated by follow-up experiment">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO

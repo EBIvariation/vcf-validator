@@ -1,4 +1,4 @@
-##fileformat=VCFv{4.3,4.4,4.5}
+##fileformat=VCFv{4.1,4.2,4.3,4.4,4.5}
 ##CauseOfFailure=INFO CIGAR Type is not String
 ##INFO=<ID=CIGAR,Number=A,Type=Float,Description="Cigar string describing how to align an alternate allele to the reference allele">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO

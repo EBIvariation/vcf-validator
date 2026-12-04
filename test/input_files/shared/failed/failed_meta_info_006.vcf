@@ -1,4 +1,4 @@
-##fileformat=VCFv{4.2,4.3,4.4,4.5}
+##fileformat=VCFv{4.1,4.2,4.3,4.4,4.5}
 ##CauseOfFailure=INFO AC Type is not Integer
 ##INFO=<ID=AC,Number=A,Type=Float,Description="Allele count in genotypes, for each ALT allele, in the same order as listed">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO

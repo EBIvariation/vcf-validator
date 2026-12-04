@@ -1,4 +1,4 @@
-##fileformat=VCFv{4.3,4.4,4.5}
+##fileformat=VCFv{4.1,4.2,4.3,4.4,4.5}
 ##CauseOfFailure=FORMAT GL Type is not Float
 ##FORMAT=<ID=GL,Number=G,Type=String,Description="Genotype likelihoods">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
