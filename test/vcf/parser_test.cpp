@@ -86,48 +86,6 @@ namespace ebi
       }
   }
 
-  TEST_CASE("Compressed files that throw std::invalid_argument", "[compressed]")
-  {
-      for (auto &version : versions_from_v43)
-      {
-          SECTION("v" + version)
-          {
-              auto folder = boost::filesystem::path(test_inputs::input_root) / ("v" + version)
-                            / "compressed_files/non_readable";
-              for (auto &path : test_inputs::list_files(folder))
-              {
-                  SECTION(path.string())
-                  {
-                      CHECK_THROWS_AS(is_valid(path.string()), std::invalid_argument);
-                  }
-              }
-          }
-      }
-  }
-
-  TEST_CASE("Compressed files that do not throw std::invalid_argument", "[compressed]")
-  {
-      for (auto &version : versions_from_v43)
-      {
-          SECTION("v" + version)
-          {
-              auto folder = boost::filesystem::path(test_inputs::input_root) / ("v" + version)
-                            / "compressed_files/readable";
-              auto paths = test_inputs::list_files(folder / "passed");
-              auto failed = test_inputs::list_files(folder / "failed");
-              paths.insert(paths.end(), failed.begin(), failed.end());
-
-              for (auto &path : paths)
-              {
-                  SECTION(path.string())
-                  {
-                      CHECK_NOTHROW(is_valid(path.string()));
-                  }
-              }
-          }
-      }
-  }
-
   TEST_CASE("Files to validate evidence flag", "[evidence]")
   {
       for (auto &version : versions_from_v43)

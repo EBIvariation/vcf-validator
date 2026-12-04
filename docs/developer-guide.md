@@ -227,12 +227,19 @@ read their VCFs from `test/input_files/shared/`:
   itself (missing, malformed, empty file). They are validated once and never
   modified. The validator picks the version from the file content, not from the
   folder.
+- `shared/verbatim/compressed_files/`: compressed inputs, tested byte for byte
+  in [`test/vcf/compressed_file_test.cpp`](../test/vcf/compressed_file_test.cpp).
+  `non_readable/` holds unsupported compressions, which must be rejected.
+  `readable/{passed,failed}/` holds gzip and bzip2 files, which must be
+  decompressed and then pass or fail. Compression is handled before the version
+  is read, so there is one set for all versions.
 
 To add a test, add one file to `shared/` and list every version whose
 behaviour it describes. Don't copy it per version.
 
-The version folders `test/input_files/v4.x/` now only hold the compressed-file
-and assembly-checker inputs. The tests still read any VCF placed in
-`v4.x/{passed,failed,evidence/...}/` as-is for that version, but a file can't
-exist both there and as a template that lists that version: the tests fail if
-it does.
+Inputs that don't depend on the VCF version have their own folders:
+`test/input_files/assembly_checker/` (one folder per case, holding
+`<case>.vcf` and `<case>.fa`, see
+[`test/vcf/assembly_checker_integration_test.cpp`](../test/vcf/assembly_checker_integration_test.cpp)),
+`test/input_files/fasta/` and `test/input_files/assembly_report/`. There are no
+per-version folders.

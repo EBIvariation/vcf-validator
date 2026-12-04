@@ -65,8 +65,8 @@ namespace ebi
    *        ##fileformat=VCFv{4.3,4.4,4.5}    or, for a single version,    ##fileformat=VCFv{4.5}
    *    For each listed version the first line is replaced with "##fileformat=VCFv<version>" and the rest of the
    *    file is used unchanged. This is where parser test files go.
-   *  - v<version>/<category>/<name>.vcf: a file used as-is for that version only. These folders no longer hold
-   *    passed/failed files, but they are still read.
+   *  - v<version>/<category>/<name>.vcf: a file used as-is for that version only. There are currently no such
+   *    folders (use a single-version template instead), but they are still read if they exist.
    *
    * Files that test the ##fileformat line itself can't be templates. They are in shared/verbatim/<category>, are
    * not listed by the functions below, and are validated once, unmodified (see parser_test.cpp).
