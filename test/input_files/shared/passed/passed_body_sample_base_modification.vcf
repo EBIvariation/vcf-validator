@@ -1,4 +1,4 @@
-##fileformat=VCFv4.5
+##fileformat=VCFv{4.5}
 ##contig=<ID=1,length=100000000>
 ##contig=<ID=2,length=100000000>
 ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">

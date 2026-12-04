@@ -216,22 +216,23 @@ test/assembly_report/ contain test source code, and test/input_files contain a
 medium-sized set of correct and wrong VCFs that are used in the tests.
 
 The parser tests in [`test/vcf/parser_test.cpp`](../test/vcf/parser_test.cpp)
-read their VCFs from two places:
+read their VCFs from `test/input_files/shared/`:
 
-- `test/input_files/v4.x/{passed,failed,evidence/...}/`: files that are only
-  used for that version.
-- `test/input_files/shared/{passed,failed,evidence/...}/`: templates used for
-  several versions. The first line of a template lists the versions it applies
-  to, e.g. `##fileformat=VCFv{4.3,4.4,4.5}`. For each listed version the tests
-  replace that line with `##fileformat=VCFv4.3`, `##fileformat=VCFv4.4`, ...
-  and validate the result in memory.
+- `shared/{passed,failed,evidence/...}/`: templates. The first line of a
+  template lists the versions it applies to, e.g. `##fileformat=VCFv{4.3,4.4,4.5}`,
+  or `##fileformat=VCFv{4.5}` for a test that only applies to one version. For
+  each listed version the tests replace that line with `##fileformat=VCFv4.3`,
+  `##fileformat=VCFv4.4`, ... and validate the result in memory.
+- `shared/verbatim/{passed,failed}/`: files that test the `##fileformat` line
+  itself (missing, malformed, empty file). They are validated once and never
+  modified. The validator picks the version from the file content, not from the
+  folder.
 
-- `test/input_files/shared/verbatim/{passed,failed}/`: files that test the
-  `##fileformat` line itself (missing, malformed, empty file). They are validated
-  once and never modified. The validator picks the version from the file content,
-  not from the folder, so copying them into each version folder adds nothing.
+To add a test, add one file to `shared/` and list every version whose
+behaviour it describes. Don't copy it per version.
 
-When a test file is the same for several versions apart from its `##fileformat`
-line, add it once to `shared/` rather than copying it into each version folder.
-A file can't exist both as a template and in the folder of a version listed in
-that template: the tests fail if it does.
+The version folders `test/input_files/v4.x/` now only hold the compressed-file
+and assembly-checker inputs. The tests still read any VCF placed in
+`v4.x/{passed,failed,evidence/...}/` as-is for that version, but a file can't
+exist both there and as a template that lists that version: the tests fail if
+it does.

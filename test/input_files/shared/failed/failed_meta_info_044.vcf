@@ -1,4 +1,4 @@
-##fileformat=VCFv4.1
+##fileformat=VCFv{4.1}
 ##CauseOfFailure=Incorrect INFO Number value
 ##INFO=<ID=DP,Number=R,Type=Integer,Description="Raw read depth">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO

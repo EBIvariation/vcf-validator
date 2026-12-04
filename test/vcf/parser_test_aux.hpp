@@ -61,11 +61,12 @@ namespace ebi
   /**
    * Test inputs come from two places under test/input_files:
    *
-   *  - v<version>/<category>/<name>.vcf: a file used as-is for that version only.
    *  - shared/<category>/<name>.vcf: a template whose first line lists the versions it applies to, e.g.
-   *        ##fileformat=VCFv{4.3,4.4,4.5}
+   *        ##fileformat=VCFv{4.3,4.4,4.5}    or, for a single version,    ##fileformat=VCFv{4.5}
    *    For each listed version the first line is replaced with "##fileformat=VCFv<version>" and the rest of the
-   *    file is used unchanged. Use a template when a test file is the same for several versions.
+   *    file is used unchanged. This is where parser test files go.
+   *  - v<version>/<category>/<name>.vcf: a file used as-is for that version only. These folders no longer hold
+   *    passed/failed files, but they are still read.
    *
    * Files that test the ##fileformat line itself can't be templates. They are in shared/verbatim/<category>, are
    * not listed by the functions below, and are validated once, unmodified (see parser_test.cpp).
@@ -134,6 +135,14 @@ namespace ebi
         return versions;
     }
 
+    /**
+     * Replaces the template first line ("##fileformat=VCFv{...}") with "##fileformat=VCFv<version>". The rest of the
+     * content is kept byte for byte.
+     */
+    inline std::string expand_template(const std::string &content, const std::string &version) {
+        return "##fileformat=VCFv" + version + content.substr(first_line(content).size());
+    }
+
     inline bool template_applies_to(const boost::filesystem::path &path, const std::string &version) {
         auto versions = parse_template_versions(first_line(read_file(path)));
         return std::find(versions.begin(), versions.end(), version) != versions.end();
@@ -184,7 +193,7 @@ namespace ebi
                 throw std::logic_error("Template " + path.string() + " lists version " + version + " but "
                                        + (version_folder / path.filename()).string() + " also exists");
             }
-            auto expanded = "##fileformat=VCFv" + version + content.substr(first_line(content).size());
+            auto expanded = expand_template(content, version);
             inputs.push_back({path.string() + " [v" + version + "]", path.string(), expanded});
         }
 

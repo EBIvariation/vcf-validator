@@ -23,6 +23,7 @@
 
 #include "catch/catch.hpp"
 
+#include "parser_test_aux.hpp"
 #include "test_utils.hpp"
 #include "vcf/error.hpp"
 #include "vcf/file_structure.hpp"
@@ -63,11 +64,18 @@ namespace ebi
 
   TEST_CASE("Integration test: summary report", "[output]")
   {
-      auto path = boost::filesystem::path("test/input_files/v4.3/passed/passed_body_format.vcf");
+      // The writer needs a file on disk, so expand the shared template for v4.3 into a temporary file
+      auto template_path = boost::filesystem::path("test/input_files/shared/passed/passed_body_format_002.vcf");
+      auto path = boost::filesystem::temp_directory_path()
+                  / boost::filesystem::unique_path("passed_body_format_v43_%%%%-%%%%.vcf");
+      {
+          std::ofstream expanded{path.string(), std::ios::binary};
+          expanded << test_inputs::expand_template(test_inputs::read_file(template_path), "4.3");
+      }
       auto summary_path = path;
       summary_path += ".errors_summary.txt";
 
-      SECTION(path.string() + " summary error count")
+      SECTION(template_path.string() + " [v4.3] summary error count")
       {
           {
               auto output = new ebi::vcf::SummaryReportWriter{summary_path.string()};
@@ -85,6 +93,7 @@ namespace ebi
 
       boost::filesystem::remove(summary_path);
       CHECK_FALSE(boost::filesystem::exists(summary_path));
+      boost::filesystem::remove(path);
   }
 
 }
