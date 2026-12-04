@@ -23,21 +23,30 @@
 
 namespace ebi
 {
+  // Compression is detected and decoded before the VCF version is read, so one set of compressed files is enough.
+  // They are tested byte for byte, so they live in the verbatim folder rather than being templates.
+  const auto compressed_folder = boost::filesystem::path(test_inputs::input_root) / test_inputs::verbatim_folder
+                                 / "compressed_files";
+
+  std::vector<boost::filesystem::path> list_files_in(const std::vector<boost::filesystem::path> &folders)
+  {
+      std::vector<boost::filesystem::path> files;
+      for (auto &folder : folders) {
+          auto in_folder = test_inputs::list_files(folder);
+          files.insert(files.end(), in_folder.begin(), in_folder.end());
+      }
+      return files;
+  }
 
   TEST_CASE("Tests for compressed files", "[compressed]")
   {
+      auto non_readable = compressed_folder / "non_readable";
+      auto readable_passed = compressed_folder / "readable" / "passed";
+      auto readable_failed = compressed_folder / "readable" / "failed";
+
       SECTION("File with extensions of compressed files")
       {
-          std::vector<boost::filesystem::path> v;
-
-          auto folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/non_readable");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/readable/passed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/readable/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
+          for (auto &path : list_files_in({non_readable, readable_passed, readable_failed}))
           {
               SECTION(path.string())
               {
@@ -48,19 +57,10 @@ namespace ebi
 
       SECTION("Compressed file streams")
       {
-          std::vector<boost::filesystem::path> v;
-
-          auto folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/non_readable");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/readable/passed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/readable/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
           std::vector<char> line;
           line.reserve(ebi::vcf::default_line_buffer_size);
 
-          for (auto path : v)
+          for (auto &path : list_files_in({non_readable, readable_passed, readable_failed}))
           {
               std::ifstream input{path.string()};
               ebi::util::readline(input, line);
@@ -68,31 +68,36 @@ namespace ebi
           }
       }
 
-      // TODO: make this test work in windows
-#ifndef _WIN32
-      SECTION("Passed compressed files")
+      SECTION("Compressed files that can't be read")
       {
-          std::vector<boost::filesystem::path> v;
-          auto folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/readable/passed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
+          for (auto &path : list_files_in({non_readable}))
           {
               SECTION(path.string())
               {
-                  CHECK(is_valid(path.string()));
+                  CHECK_THROWS_AS(is_valid(path.string()), std::invalid_argument);
               }
           }
       }
+
+      SECTION("Passed compressed files")
+      {
+          for (auto &path : list_files_in({readable_passed}))
+          {
+              SECTION(path.string())
+              {
+                  // TODO: make the validity check work in windows
+#ifdef _WIN32
+                  CHECK_NOTHROW(is_valid(path.string()));
+#else
+                  CHECK(is_valid(path.string()));
 #endif // _WIN32
+              }
+          }
+      }
 
       SECTION("Failed compressed files")
       {
-          std::vector<boost::filesystem::path> v;
-          auto folder = boost::filesystem::path("test/input_files/v4.3/compressed_files/readable/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
+          for (auto &path : list_files_in({readable_failed}))
           {
               SECTION(path.string())
               {
@@ -104,15 +109,14 @@ namespace ebi
 
   TEST_CASE("Tests for non-compressed files", "[non-compressed]")
   {
+      // Every plain VCF used by the parser tests: the templates and the verbatim files
+      auto templates = boost::filesystem::path(test_inputs::input_root) / test_inputs::templates_folder;
+      auto verbatim = boost::filesystem::path(test_inputs::input_root) / test_inputs::verbatim_folder;
+      auto v = list_files_in({templates / "passed", templates / "failed", verbatim / "passed", verbatim / "failed"});
+
       SECTION("File without extensions of compressed files")
       {
-          auto folder = boost::filesystem::path("test/input_files/v4.3/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
+          for (auto &path : v)
           {
               SECTION(path.string())
               {
@@ -123,133 +127,10 @@ namespace ebi
 
       SECTION("Non-Compressed file streams")
       {
-          auto folder = boost::filesystem::path("test/input_files/v4.3/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.3/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
           std::vector<char> line;
           line.reserve(ebi::vcf::default_line_buffer_size);
 
-          for (auto path : v)
-          {
-              std::ifstream input{path.string()};
-              ebi::util::readline(input, line);
-              CHECK(vcf::get_compression_from_magic_num(line) == vcf::NO_EXT);
-          }
-      }
-  }
-
-  TEST_CASE("Tests for compressed files v4.4", "[compressed]")
-  {
-      SECTION("File with extensions of compressed files")
-      {
-          std::vector<boost::filesystem::path> v;
-
-          auto folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/non_readable");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/readable/passed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/readable/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
-          {
-              SECTION(path.string())
-              {
-                  CHECK(vcf::get_compression_from_extension(path.string()) != vcf::NO_EXT);
-              }
-          }
-      }
-
-      SECTION("Compressed file streams")
-      {
-          std::vector<boost::filesystem::path> v;
-
-          auto folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/non_readable");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/readable/passed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/readable/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          std::vector<char> line;
-          line.reserve(ebi::vcf::default_line_buffer_size);
-
-          for (auto path : v)
-          {
-              std::ifstream input{path.string()};
-              ebi::util::readline(input, line);
-              CHECK(vcf::get_compression_from_magic_num(line) != vcf::NO_EXT);
-          }
-      }
-
-      // TODO: make this test work in windows
-#ifndef _WIN32
-      SECTION("Passed compressed files")
-      {
-          std::vector<boost::filesystem::path> v;
-          auto folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/readable/passed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
-          {
-              SECTION(path.string())
-              {
-                  CHECK(is_valid(path.string()));
-              }
-          }
-      }
-#endif // _WIN32
-
-      SECTION("Failed compressed files")
-      {
-          std::vector<boost::filesystem::path> v;
-          auto folder = boost::filesystem::path("test/input_files/v4.4/compressed_files/readable/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
-          {
-              SECTION(path.string())
-              {
-                  CHECK_FALSE(is_valid(path.string()));
-              }
-          }
-      }
-  }
-
-  TEST_CASE("Tests for non-compressed files v4.4", "[non-compressed]")
-  {
-      SECTION("File without extensions of compressed files")
-      {
-          auto folder = boost::filesystem::path("test/input_files/v4.4/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          for (auto path : v)
-          {
-              SECTION(path.string())
-              {
-                  CHECK(vcf::get_compression_from_extension(path.string()) == vcf::NO_EXT);
-              }
-          }
-      }
-
-      SECTION("Non-Compressed file streams")
-      {
-          auto folder = boost::filesystem::path("test/input_files/v4.4/passed");
-          std::vector<boost::filesystem::path> v;
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-          folder = boost::filesystem::path("test/input_files/v4.4/failed");
-          copy(boost::filesystem::directory_iterator(folder), boost::filesystem::directory_iterator(), back_inserter(v));
-
-          std::vector<char> line;
-          line.reserve(ebi::vcf::default_line_buffer_size);
-
-          for (auto path : v)
+          for (auto &path : v)
           {
               std::ifstream input{path.string()};
               ebi::util::readline(input, line);

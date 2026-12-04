@@ -35,7 +35,7 @@ namespace ebi
 
         SECTION("Empty VCF File")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_empty_vcf/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_empty_vcf/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -45,7 +45,7 @@ namespace ebi
 
         SECTION("Single entry")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_single_variant/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_single_variant/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -55,7 +55,7 @@ namespace ebi
 
         SECTION("Full sample VCF, all match")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_fullsample/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_fullsample/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -65,7 +65,7 @@ namespace ebi
 
         SECTION("Mapping contigs , all match")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_with_mapping/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_with_mapping/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -76,7 +76,7 @@ namespace ebi
 
         SECTION("Mapping contigs but contig has same synonym on the same line, all match")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_with_mapping_multi_synonyms/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_with_mapping_multi_synonyms/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -87,7 +87,7 @@ namespace ebi
 
         SECTION("compressed VCF, gz compression")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/compressed/passed_compressed_gz/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/compressed/passed_compressed_gz/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_GZ_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -97,7 +97,7 @@ namespace ebi
 
         SECTION("no fasta provided, using ENA API to retrieve fasta for contigs")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_ena_api/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_ena_api/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_GZ_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -106,7 +106,7 @@ namespace ebi
 
         SECTION("no fasta index provided, creating index from fasta file on-the-fly")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_missing_index/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_missing_index/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_GZ_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -123,7 +123,7 @@ namespace ebi
 
         SECTION("Single entry, single mismatch")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_singlemismatch_singleentry/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_singlemismatch_singleentry/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -133,7 +133,7 @@ namespace ebi
 
         SECTION("Multiple entry, multiple mismatch")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_multiplemismatch_multipleentry/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_multiplemismatch_multipleentry/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -143,7 +143,7 @@ namespace ebi
 
         SECTION("Empty FASTA file, single entry")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_empty_fasta/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_empty_fasta/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -153,7 +153,7 @@ namespace ebi
 
         SECTION("Multiple entry, all mismatch")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_allmismatch_multipleentry/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_allmismatch_multipleentry/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -163,7 +163,7 @@ namespace ebi
 
         SECTION("Not mapping contigs , fail")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/passed/passed_with_mapping/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/passed/passed_with_mapping/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -173,7 +173,7 @@ namespace ebi
 
         SECTION("No fasta provided, using ENA API to retrieve fasta for contigs, but got no sequence, fail")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_ena_api/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_ena_api/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -182,7 +182,7 @@ namespace ebi
 
         SECTION("With a valid assembly report, but a synonym could not be found for chromosome, can't use ENA API to download fasta, fail")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_ena_api_with_mapping/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_ena_api_with_mapping/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -192,7 +192,7 @@ namespace ebi
 
         SECTION("Bad assembly_report , throws exception")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_to_parse_assembly_report/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_to_parse_assembly_report/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -203,7 +203,7 @@ namespace ebi
 
         SECTION("No Genbank equivalents for the contigs found in VCF, throws exception")
         {
-            auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/failed/failed_no_genbank_contigs/");
+            auto folder = boost::filesystem::path("test/input_files/assembly_checker/failed/failed_no_genbank_contigs/");
             std::string file_prefix = folder.parent_path().filename().string();
             std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_EXT;
             std::ifstream vcf_input{vcf_path};
@@ -220,7 +220,7 @@ namespace ebi
 #else
          SECTION("compressed vcf, bz2 compression")
          {
-             auto folder = boost::filesystem::path("test/input_files/v4.3/assembly_checker/compressed/failed_compressed_bz2/");
+             auto folder = boost::filesystem::path("test/input_files/assembly_checker/compressed/failed_compressed_bz2/");
              std::string file_prefix = folder.parent_path().filename().string();
              std::string vcf_path = folder.string() + file_prefix + ebi::vcf::VCF_BZ2_EXT;
              std::ifstream vcf_input{vcf_path};

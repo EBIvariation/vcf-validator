@@ -1,0 +1,4 @@
+##fileformat=VCFv{4.1,4.2,4.3,4.4,4.5}
+##SAMPLE=<ID=Sample_ok,Genomes=G1_ID;G2_ID;GK_ID,Mixture=N1;N2;NK,Description="S1;S2;SK">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+1	123	.	TC	T	.	.	.

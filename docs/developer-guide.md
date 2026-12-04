@@ -214,3 +214,36 @@ Testing is performed with [Catch](https://github.com/catchorg/Catch2) in the
 [`test/`](../test/) folder. The folders test/vcf/, test/fasta/ and
 test/assembly_report/ contain test source code, and test/input_files contain a
 medium-sized set of correct and wrong VCFs that are used in the tests.
+
+The parser tests in [`test/vcf/parser_test.cpp`](../test/vcf/parser_test.cpp)
+read their VCFs from `test/input_files/vcf/`, which has one folder for each way
+a file is used:
+
+- `vcf/templates/{passed,failed,evidence/...}/`: templates. The first line of a
+  template lists the versions it applies to, e.g. `##fileformat=VCFv{4.3,4.4,4.5}`,
+  or `##fileformat=VCFv{4.5}` for a test that only applies to one version. For
+  each listed version the tests replace that line with `##fileformat=VCFv4.3`,
+  `##fileformat=VCFv4.4`, ... and validate the result in memory.
+- `vcf/verbatim/{passed,failed}/`: files that test the `##fileformat` line
+  itself (missing, malformed, empty file). They are validated once and never
+  modified. The validator picks the version from the file content, not from the
+  folder.
+- `vcf/verbatim/compressed_files/`: compressed inputs, tested byte for byte
+  in [`test/vcf/compressed_file_test.cpp`](../test/vcf/compressed_file_test.cpp).
+  `non_readable/` holds unsupported compressions, which must be rejected.
+  `readable/{passed,failed}/` holds gzip and bzip2 files, which must be
+  decompressed and then pass or fail. Compression is handled before the version
+  is read, so there is one set for all versions.
+
+To add a test, add one file to `vcf/templates/` and list every version whose
+behaviour it describes. Don't copy it per version. Only use `vcf/verbatim/` when
+the bytes themselves are under test.
+
+Inputs that don't depend on the VCF version have their own folders:
+`test/input_files/assembly_checker/` (one folder per case, holding
+`<case>.vcf` and `<case>.fa`, see
+[`test/vcf/assembly_checker_integration_test.cpp`](../test/vcf/assembly_checker_integration_test.cpp)),
+`test/input_files/fasta/` and `test/input_files/assembly_report/`. There are no
+per-version folders, and the tests don't read any: a VCF placed in a folder such
+as `test/input_files/v4.5/` would be ignored. Use a single-version template
+instead.
